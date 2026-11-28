@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fffaf8;
+  --foreground: #382a32;
+  --blush: #f8e9ed;
+  --blush-deep: #efd2dc;
+  --cream: #fffaf8;
+  --gold: #c3a16a;
+  --gold-dark: #876443;
+  --charcoal: #382a32;
+  --muted: #75676f;
+  --border: #eadde1;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-blush: var(--blush);
+  --color-blush-deep: var(--blush-deep);
+  --color-cream: var(--cream);
+  --color-gold: var(--gold);
+  --color-gold-dark: var(--gold-dark);
+  --color-charcoal: var(--charcoal);
+  --color-muted: var(--muted);
+  --color-border-soft: var(--border);
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--blush-deep);
+  color: var(--charcoal);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-dark);
+  outline-offset: 3px;
+}
+
+h1, h2, h3, h4, .font-serif {
+  font-family: var(--font-serif);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
