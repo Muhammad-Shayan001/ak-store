@@ -70,19 +70,56 @@ export async function PATCH(request: Request, { params }: Params) {
     const previousStatus = currentOrder.status;
     const newStatus = parsed.data.status;
 
-    // Update status
-    const { error: updateErr } = await adminDb
-      .from("orders")
-      .update({ status: newStatus })
-      .eq("id", id);
-
-    if (updateErr) {
-      return NextResponse.json({ error: "Failed to update order status" }, { status: 500 });
+    if (previousStatus === "cancelled" && newStatus !== "cancelled") {
+      return NextResponse.json(
+        { error: "Cancelled orders cannot be reopened" },
+        { status: 409 }
+      );
     }
 
-    // Restore stock if cancelled (only if previously not cancelled)
-    if (newStatus === "cancelled" && previousStatus !== "cancelled") {
-      await adminDb.rpc("restore_order_stock", { p_order_id: id });
+    if (newStatus === "cancelled") {
+      const { data: cancelled, error: cancelError } = await adminDb.rpc(
+        "cancel_order_and_restore_stock",
+        {
+          p_order_id: id,
+          p_user_id: null,
+          p_expected_status: previousStatus,
+        }
+      );
+
+      if (cancelError) {
+        console.error("[Admin Order PATCH] Atomic cancellation failed:", cancelError.message);
+        return NextResponse.json(
+          { error: "Failed to cancel order and restore stock" },
+          { status: 500 }
+        );
+      }
+
+      if (!cancelled) {
+        return NextResponse.json(
+          { error: "The order status changed; refresh and try again" },
+          { status: 409 }
+        );
+      }
+    } else {
+      const { data: updatedOrder, error: updateErr } = await adminDb
+        .from("orders")
+        .update({ status: newStatus })
+        .eq("id", id)
+        .eq("status", previousStatus)
+        .select("id")
+        .maybeSingle();
+
+      if (updateErr) {
+        return NextResponse.json({ error: "Failed to update order status" }, { status: 500 });
+      }
+
+      if (!updatedOrder) {
+        return NextResponse.json(
+          { error: "The order status changed; refresh and try again" },
+          { status: 409 }
+        );
+      }
     }
 
     // Send status update email (non-blocking)

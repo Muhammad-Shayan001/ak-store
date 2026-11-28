@@ -201,6 +201,12 @@ CREATE TABLE IF NOT EXISTS public.order_items (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- A private idempotency ledger prevents duplicate stock restoration on retries.
+CREATE TABLE IF NOT EXISTS public.order_stock_restorations (
+  order_id UUID PRIMARY KEY REFERENCES public.orders(id) ON DELETE CASCADE,
+  restored_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Product Reviews (Verified purchasers, admin-moderated)
 CREATE TABLE IF NOT EXISTS public.reviews (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -695,11 +701,30 @@ CREATE OR REPLACE FUNCTION public.restore_order_stock(p_order_id UUID)
 RETURNS VOID
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = pg_catalog, public
 AS $$
 DECLARE
+  v_restored_order_id UUID;
   v_item RECORD;
 BEGIN
+  PERFORM 1
+  FROM public.orders
+  WHERE id = p_order_id AND status = 'cancelled'
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RETURN;
+  END IF;
+
+  INSERT INTO public.order_stock_restorations (order_id)
+  VALUES (p_order_id)
+  ON CONFLICT (order_id) DO NOTHING
+  RETURNING order_id INTO v_restored_order_id;
+
+  IF v_restored_order_id IS NULL THEN
+    RETURN;
+  END IF;
+
   FOR v_item IN
     SELECT product_id, variant_id, quantity
     FROM public.order_items
@@ -721,6 +746,39 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION public.cancel_order_and_restore_stock(
+  p_order_id UUID,
+  p_user_id UUID,
+  p_expected_status TEXT
+)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $$
+DECLARE
+  v_cancelled_order_id UUID;
+BEGIN
+  UPDATE public.orders
+  SET status = 'cancelled'
+  WHERE id = p_order_id
+    AND status <> 'cancelled'
+    AND status = p_expected_status
+    AND (
+      (p_user_id IS NULL)
+      OR (user_id = p_user_id AND status = 'pending')
+    )
+  RETURNING id INTO v_cancelled_order_id;
+
+  IF v_cancelled_order_id IS NULL THEN
+    RETURN FALSE;
+  END IF;
+
+  PERFORM public.restore_order_stock(p_order_id);
+  RETURN TRUE;
+END;
+$$;
+
 REVOKE ALL ON FUNCTION public.place_order_atomic(
   UUID, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, JSONB
 ) FROM PUBLIC, anon, authenticated;
@@ -731,6 +789,10 @@ GRANT EXECUTE ON FUNCTION public.place_order_atomic(
 REVOKE ALL ON FUNCTION public.restore_order_stock(UUID)
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.restore_order_stock(UUID)
+  TO service_role;
+REVOKE ALL ON FUNCTION public.cancel_order_and_restore_stock(UUID, UUID, TEXT)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.cancel_order_and_restore_stock(UUID, UUID, TEXT)
   TO service_role;
 
 -- ==============================================================================
@@ -756,6 +818,10 @@ ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.email_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.admin_activity_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.newsletter_subscribers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.order_stock_restorations ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE public.order_stock_restorations FROM PUBLIC, anon, authenticated;
+GRANT ALL ON TABLE public.order_stock_restorations TO service_role;
 
 -- PROFILES
 CREATE POLICY "Users can view own profile" ON public.profiles FOR SELECT USING (auth.uid() = id OR public.is_admin());

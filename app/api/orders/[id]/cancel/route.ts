@@ -42,17 +42,26 @@ export async function POST(
   }
 
   const adminDb = createAdminSupabaseClient();
-  const { error: updateErr } = await adminDb
-    .from("orders")
-    .update({ status: "cancelled" })
-    .eq("id", order.id)
-    .eq("status", "pending");
+  const { data: cancelled, error: cancelError } = await adminDb.rpc(
+    "cancel_order_and_restore_stock",
+    {
+      p_order_id: order.id,
+      p_user_id: session.userId,
+      p_expected_status: "pending",
+    }
+  );
 
-  if (updateErr) {
+  if (cancelError) {
+    console.error("[Cancel Order] Atomic cancellation failed:", cancelError.message);
     return NextResponse.json({ error: "Could not cancel order" }, { status: 500 });
   }
 
-  await adminDb.rpc("restore_order_stock", { p_order_id: order.id });
+  if (!cancelled) {
+    return NextResponse.json(
+      { error: "This order is no longer eligible for cancellation" },
+      { status: 409 }
+    );
+  }
 
   const email = session.email || order.guest_email;
   if (email) {
