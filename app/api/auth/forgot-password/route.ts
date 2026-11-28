@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { forgotPasswordSchema } from "@/lib/validations/schemas";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { getClientIp } from "@/lib/security/rate-limit.cjs";
+import { enforceRateLimit } from "@/lib/security/rate-limit-response";
 import { verifyCsrfOrigin } from "@/lib/security/sanitize";
 import { getSiteUrl } from "@/lib/site-url";
 import { sendPasswordResetEmail } from "@/services/email";
@@ -12,13 +13,13 @@ export async function POST(request: Request) {
   }
 
   const ip = getClientIp(request);
-  const rl = checkRateLimit(`forgot:${ip}`, 5, 15 * 60 * 1000);
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: "Too many requests. Please try again later." },
-      { status: 429 }
-    );
-  }
+  const ipLimitResponse = await enforceRateLimit(
+    `forgot:${ip}`,
+    5,
+    15 * 60 * 1000,
+    "Too many requests. Please try again later."
+  );
+  if (ipLimitResponse) return ipLimitResponse;
 
   try {
     const body = await request.json();
@@ -30,17 +31,13 @@ export async function POST(request: Request) {
       );
     }
 
-    const emailLimit = checkRateLimit(
+    const emailLimitResponse = await enforceRateLimit(
       `forgot:email:${parsed.data.email.toLowerCase()}`,
       5,
-      15 * 60 * 1000
+      15 * 60 * 1000,
+      "Too many requests. Please try again later."
     );
-    if (!emailLimit.allowed) {
-      return NextResponse.json(
-        { error: "Too many requests. Please try again later." },
-        { status: 429, headers: { "Retry-After": String(emailLimit.retryAfterSeconds) } }
-      );
-    }
+    if (emailLimitResponse) return emailLimitResponse;
 
     const siteUrl = getSiteUrl();
     if (siteUrl) {

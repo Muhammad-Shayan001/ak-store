@@ -1,14 +1,18 @@
 import { NextResponse } from "next/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { newsletterSchema } from "@/lib/validations/schemas";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { getClientIp } from "@/lib/security/rate-limit.cjs";
+import { enforceRateLimit } from "@/lib/security/rate-limit-response";
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
-  const rl = checkRateLimit(`newsletter:${ip}`, 10, 15 * 60 * 1000);
-  if (!rl.allowed) {
-    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
-  }
+  const rateLimitResponse = await enforceRateLimit(
+    `newsletter:${ip}`,
+    10,
+    15 * 60 * 1000,
+    "Too many requests"
+  );
+  if (rateLimitResponse) return rateLimitResponse;
 
   try {
     const body = await request.json();

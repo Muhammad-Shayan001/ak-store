@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { getClientIp } from "@/lib/security/rate-limit.cjs";
+import { enforceRateLimit } from "@/lib/security/rate-limit-response";
 import { z } from "zod";
 
 const validateSchema = z.object({
@@ -9,17 +10,13 @@ const validateSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const rateLimit = checkRateLimit(
+  const rateLimitResponse = await enforceRateLimit(
     `coupon:${getClientIp(request)}`,
     10,
-    15 * 60 * 1000
+    15 * 60 * 1000,
+    "Too many coupon attempts. Please try again later."
   );
-  if (!rateLimit.allowed) {
-    return NextResponse.json(
-      { error: "Too many coupon attempts. Please try again later." },
-      { status: 429, headers: { "Retry-After": String(rateLimit.retryAfterSeconds) } }
-    );
-  }
+  if (rateLimitResponse) return rateLimitResponse;
 
   try {
     const body = await request.json();

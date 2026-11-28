@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { checkoutSchema } from "@/lib/validations/schemas";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { getClientIp } from "@/lib/security/rate-limit.cjs";
+import { enforceRateLimit } from "@/lib/security/rate-limit-response";
 import { sanitizeText, verifyCsrfOrigin } from "@/lib/security/sanitize";
 import { getPaymentProvider } from "@/services/payment";
 import {
@@ -17,13 +18,13 @@ export async function POST(request: Request) {
   }
 
   const ip = getClientIp(request);
-  const rl = checkRateLimit(`order:${ip}`, 10, 15 * 60 * 1000);
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: "Too many order attempts. Please wait a few minutes." },
-      { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
-    );
-  }
+  const rateLimitResponse = await enforceRateLimit(
+    `order:${ip}`,
+    10,
+    15 * 60 * 1000,
+    "Too many order attempts. Please wait a few minutes."
+  );
+  if (rateLimitResponse) return rateLimitResponse;
 
   try {
     const body = await request.json();

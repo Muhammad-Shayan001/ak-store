@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { getClientIp } from "@/lib/security/rate-limit.cjs";
+import { enforceRateLimit } from "@/lib/security/rate-limit-response";
 import { verifyCsrfOrigin } from "@/lib/security/sanitize";
 
 const trackingSchema = z
@@ -31,17 +32,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
   }
 
-  const rateLimit = checkRateLimit(
+  const rateLimitResponse = await enforceRateLimit(
     `order-track:${getClientIp(request)}`,
     5,
-    15 * 60 * 1000
+    15 * 60 * 1000,
+    "Too many tracking attempts. Please try again later."
   );
-  if (!rateLimit.allowed) {
-    return NextResponse.json(
-      { error: "Too many tracking attempts. Please try again later." },
-      { status: 429, headers: { "Retry-After": String(rateLimit.retryAfterSeconds) } }
-    );
-  }
+  if (rateLimitResponse) return rateLimitResponse;
 
   try {
     const body = await request.json();

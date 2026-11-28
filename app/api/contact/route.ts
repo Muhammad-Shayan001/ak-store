@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { contactSchema } from "@/lib/validations/schemas";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { getClientIp } from "@/lib/security/rate-limit.cjs";
+import { enforceRateLimit } from "@/lib/security/rate-limit-response";
 import { sanitizeText, verifyCsrfOrigin } from "@/lib/security/sanitize";
 import { sendContactFormAdminEmail } from "@/services/email";
 
@@ -11,13 +12,13 @@ export async function POST(request: Request) {
   }
 
   const ip = getClientIp(request);
-  const rl = checkRateLimit(`contact:${ip}`, 5, 15 * 60 * 1000);
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: "Too many messages sent. Please wait before trying again." },
-      { status: 429 }
-    );
-  }
+  const ipLimitResponse = await enforceRateLimit(
+    `contact:${ip}`,
+    5,
+    15 * 60 * 1000,
+    "Too many messages sent. Please wait before trying again."
+  );
+  if (ipLimitResponse) return ipLimitResponse;
 
   try {
     const body = await request.json();
@@ -29,17 +30,13 @@ export async function POST(request: Request) {
       );
     }
 
-    const emailLimit = checkRateLimit(
+    const emailLimitResponse = await enforceRateLimit(
       `contact:email:${parsed.data.email.toLowerCase()}`,
       5,
-      15 * 60 * 1000
+      15 * 60 * 1000,
+      "Too many messages sent. Please wait before trying again."
     );
-    if (!emailLimit.allowed) {
-      return NextResponse.json(
-        { error: "Too many messages sent. Please wait before trying again." },
-        { status: 429, headers: { "Retry-After": String(emailLimit.retryAfterSeconds) } }
-      );
-    }
+    if (emailLimitResponse) return emailLimitResponse;
 
     const cleanData = {
       name: sanitizeText(parsed.data.name),

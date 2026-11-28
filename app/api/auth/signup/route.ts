@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { signupSchema } from "@/lib/validations/schemas";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { getClientIp } from "@/lib/security/rate-limit.cjs";
+import { enforceRateLimit } from "@/lib/security/rate-limit-response";
 import { verifyCsrfOrigin, sanitizeText } from "@/lib/security/sanitize";
 import { getSiteUrl } from "@/lib/site-url";
 import { sendVerificationEmail, sendWelcomeEmail } from "@/services/email";
@@ -12,13 +13,13 @@ export async function POST(request: Request) {
   }
 
   const ip = getClientIp(request);
-  const rl = checkRateLimit(`signup:${ip}`, 5, 15 * 60 * 1000);
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: "Too many signup attempts. Please try again later." },
-      { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
-    );
-  }
+  const ipLimitResponse = await enforceRateLimit(
+    `signup:${ip}`,
+    5,
+    15 * 60 * 1000,
+    "Too many signup attempts. Please try again later."
+  );
+  if (ipLimitResponse) return ipLimitResponse;
 
   try {
     const body = await request.json();
@@ -31,17 +32,13 @@ export async function POST(request: Request) {
     }
 
     const { email, password } = parsed.data;
-    const emailLimit = checkRateLimit(
+    const emailLimitResponse = await enforceRateLimit(
       `signup:email:${email.toLowerCase()}`,
       5,
-      15 * 60 * 1000
+      15 * 60 * 1000,
+      "Too many signup attempts. Please try again later."
     );
-    if (!emailLimit.allowed) {
-      return NextResponse.json(
-        { error: "Too many signup attempts. Please try again later." },
-        { status: 429, headers: { "Retry-After": String(emailLimit.retryAfterSeconds) } }
-      );
-    }
+    if (emailLimitResponse) return emailLimitResponse;
 
     const fullName = sanitizeText(parsed.data.full_name);
     const phone = sanitizeText(parsed.data.phone ?? "");

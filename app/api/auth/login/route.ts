@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { loginSchema } from "@/lib/validations/schemas";
-import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
+import { getClientIp } from "@/lib/security/rate-limit.cjs";
+import { enforceRateLimit } from "@/lib/security/rate-limit-response";
 import { verifyCsrfOrigin } from "@/lib/security/sanitize";
 import { isAllowedAdminEmail } from "@/lib/security/admin-access";
 
@@ -12,13 +13,13 @@ export async function POST(request: Request) {
   }
 
   const ip = getClientIp(request);
-  const ipLimit = checkRateLimit(`login:ip:${ip}`, 10, 15 * 60 * 1000);
-  if (!ipLimit.allowed) {
-    return NextResponse.json(
-      { error: "Too many login attempts. Please wait before trying again." },
-      { status: 429, headers: { "Retry-After": String(ipLimit.retryAfterSeconds) } }
-    );
-  }
+  const ipLimitResponse = await enforceRateLimit(
+    `login:ip:${ip}`,
+    10,
+    15 * 60 * 1000,
+    "Too many login attempts. Please wait before trying again."
+  );
+  if (ipLimitResponse) return ipLimitResponse;
 
   try {
     const body = await request.json();
@@ -31,13 +32,13 @@ export async function POST(request: Request) {
     }
 
     const { email, password } = parsed.data;
-    const emailLimit = checkRateLimit(`login:email:${email.toLowerCase()}`, 5, 15 * 60 * 1000);
-    if (!emailLimit.allowed) {
-      return NextResponse.json(
-        { error: "Account temporarily throttled due to repeated failed attempts. Try again in 15 minutes." },
-        { status: 429, headers: { "Retry-After": String(emailLimit.retryAfterSeconds) } }
-      );
-    }
+    const emailLimitResponse = await enforceRateLimit(
+      `login:email:${email.toLowerCase()}`,
+      5,
+      15 * 60 * 1000,
+      "Too many login attempts. Please wait before trying again."
+    );
+    if (emailLimitResponse) return emailLimitResponse;
 
     const supabase = await createServerSupabaseClient();
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
