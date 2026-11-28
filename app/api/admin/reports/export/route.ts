@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/security/auth-guards";
+import { serializeCsv } from "@/lib/security/csv.cjs";
 
 // GET /api/admin/reports/export?type=orders|products
 export async function GET(request: Request) {
@@ -39,13 +40,12 @@ export async function GET(request: Request) {
       new Date(o.created_at).toLocaleDateString("en-GB"),
     ]);
 
-    const csv = [headers, ...rows]
-      .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
-      .join("\n");
+    const csv = serializeCsv([headers, ...rows]);
 
     return new NextResponse(csv, {
       headers: {
-        "Content-Type": "text/csv",
+        "Content-Type": "text/csv; charset=utf-8",
+        "Cache-Control": "no-store",
         "Content-Disposition": `attachment; filename="orders-${Date.now()}.csv"`,
       },
     });
@@ -66,13 +66,12 @@ export async function GET(request: Request) {
       new Date(p.created_at).toLocaleDateString("en-GB"),
     ]);
 
-    const csv = [headers, ...rows]
-      .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
-      .join("\n");
+    const csv = serializeCsv([headers, ...rows]);
 
     return new NextResponse(csv, {
       headers: {
-        "Content-Type": "text/csv",
+        "Content-Type": "text/csv; charset=utf-8",
+        "Cache-Control": "no-store",
         "Content-Disposition": `attachment; filename="products-${Date.now()}.csv"`,
       },
     });
