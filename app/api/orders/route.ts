@@ -40,6 +40,21 @@ export async function POST(request: Request) {
       data: { user },
     } = await supabase.auth.getUser();
 
+    if (user) {
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("is_blocked")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (profileError || !profile || profile.is_blocked) {
+        return NextResponse.json(
+          { error: "Your account cannot place orders" },
+          { status: 403 }
+        );
+      }
+    }
+
     const guestEmail = parsed.data.guest_email ? sanitizeText(parsed.data.guest_email) : null;
     if (!user && !guestEmail) {
       return NextResponse.json(
