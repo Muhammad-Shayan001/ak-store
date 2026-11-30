@@ -160,7 +160,10 @@ export function ProductDetailClient({
     const data = await res.json();
     if (res.ok) {
       setWishlisted(data.wishlisted);
+      window.dispatchEvent(new CustomEvent("wishlist:changed"));
       showToast(data.wishlisted ? "Saved to wishlist" : "Removed from wishlist", "success");
+    } else {
+      showToast(data.error || "Could not update wishlist", "error");
     }
   };
 

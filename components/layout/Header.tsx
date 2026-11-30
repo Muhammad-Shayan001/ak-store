@@ -26,17 +26,35 @@ export function Header() {
   const [searchQuery, setSearchQuery] = useState("");
   const [userRole, setUserRole] = useState<string | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [wishlistCount, setWishlistCount] = useState(0);
 
   useEffect(() => {
     if (!isSupabaseConfigured()) return;
 
     const supabase = createClient();
+    const loadWishlistCount = async () => {
+      try {
+        const response = await fetch("/api/wishlist", { cache: "no-store" });
+        if (!response.ok) {
+          setWishlistCount(0);
+          return;
+        }
+        const data = await response.json();
+        setWishlistCount(
+          Array.isArray(data.productIds) ? data.productIds.length : 0
+        );
+      } catch {
+        setWishlistCount(0);
+      }
+    };
+
     const loadUser = async () => {
       const {
         data: { user },
       } = await supabase.auth.getUser();
       if (user) {
         setIsLoggedIn(true);
+        void loadWishlistCount();
         const { data: profile } = await supabase
           .from("profiles")
           .select("role")
@@ -46,6 +64,7 @@ export function Header() {
       } else {
         setIsLoggedIn(false);
         setUserRole(null);
+        setWishlistCount(0);
       }
     };
     loadUser();
@@ -56,7 +75,15 @@ export function Header() {
       loadUser();
     });
 
-    return () => subscription.unsubscribe();
+    const handleWishlistChanged = () => {
+      void loadWishlistCount();
+    };
+    window.addEventListener("wishlist:changed", handleWishlistChanged);
+
+    return () => {
+      subscription.unsubscribe();
+      window.removeEventListener("wishlist:changed", handleWishlistChanged);
+    };
   }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -144,9 +171,14 @@ export function Header() {
           <Link
             href={isLoggedIn ? "/wishlist" : "/login?redirect=/wishlist"}
             aria-label="Wishlist"
-            className="rounded-lg p-2 text-charcoal hover:bg-blush"
+            className="relative rounded-lg p-2 text-charcoal hover:bg-blush"
           >
             <Heart className="h-5 w-5" />
+            {wishlistCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
+                {wishlistCount > 99 ? "99+" : wishlistCount}
+              </span>
+            )}
           </Link>
 
           <Link

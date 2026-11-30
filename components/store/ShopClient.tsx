@@ -99,10 +99,13 @@ export function ShopClient({
         setWishlist((prev) =>
           data.wishlisted ? [...prev, productId] : prev.filter((id) => id !== productId)
         );
+        window.dispatchEvent(new CustomEvent("wishlist:changed"));
         showToast(
           data.wishlisted ? "Saved to wishlist" : "Removed from wishlist",
           "success"
         );
+      } else {
+        showToast(data.error || "Could not update wishlist", "error");
       }
     } catch {
       showToast("Could not update wishlist", "error");

@@ -12,4 +12,5 @@
 - **Security:** Request object schemas now reject unexpected fields. Corrected customer blocking/review moderation payload names and strictly validate cart deletion requests.
 - **Security:** Removed direct client insert/update policies for orders, contact messages, and newsletter subscriptions; these operations now go through the validated and rate-limited server APIs.
 - **Security:** All security-definer database functions now pin `search_path` with `pg_catalog` before `public`.
+- **Storefront:** Fixed wishlist adding, removing, persistence, and feedback across the shop, product detail, wishlist page, and header count. Wishlist API responses now report database errors and unavailable products instead of silently failing.
 - **Security:** Direct dependency versions are pinned to the current lockfile versions and Dependabot updates are enabled for npm and GitHub Actions.

@@ -3,8 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { Product } from "@/types/database";
-import { ProductCard } from "@/components/store/ProductCard";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { WishlistClient } from "@/components/store/WishlistClient";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -40,20 +39,7 @@ export default async function WishlistPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <h1 className="font-serif text-4xl font-bold text-charcoal mb-8">My Wishlist</h1>
-      {products.length === 0 ? (
-        <EmptyState
-          title="Your Wishlist is Empty"
-          description="Tap the heart icon on any cosmetic or bangle to save it here."
-          actionLabel="Browse Shop"
-          actionHref="/shop"
-        />
-      ) : (
-        <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} isWishlisted />
-          ))}
-        </div>
-      )}
+      <WishlistClient initialProducts={products} />
     </div>
   );
 }
