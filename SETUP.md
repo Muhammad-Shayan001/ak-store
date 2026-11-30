@@ -120,7 +120,9 @@ Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS storefront URL in production; 
 
 ### Persistent rate limiting
 
-Configure an Upstash Redis database and set both `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in every production deployment environment. The limiter hashes keys before storing them, uses an atomic Redis script, and applies to login, signup, password reset, contact, newsletter, checkout, order tracking, coupon validation, and the admin email test. In local development only, omitting both variables enables a process-local fallback; it is not suitable for serverless or production. Production requests to rate-limited endpoints fail closed with HTTP 503 if the shared limiter is missing or unavailable.
+Configure an Upstash Redis database and set both `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in Vercel's **Production** environment (and **Preview** if needed). Use the base HTTPS REST endpoint and the database's write-capable REST token; do not use the read-only token or append `/pipeline` to the URL. Redeploy after changing variables because existing deployments do not receive updated values. The limiter hashes keys before storing them, uses an atomic Redis script, and applies to login, signup, password reset, contact, newsletter, checkout, order tracking, coupon validation, and the admin email test. In local development only, omitting both variables enables a process-local fallback; it is not suitable for serverless or production. Production requests to rate-limited endpoints fail closed with HTTP 503 if the shared limiter is missing or unavailable.
+
+If a production rate-limited request returns 503, inspect the Vercel Function Logs for the `[RateLimit]` message. It records only a failure category, HTTP status, and whether each variable is present; it never logs the variable values or Redis key. `missing_configuration` means the variables are not available to that deployment; `upstream_http_error` points to a bad endpoint/token or unsupported command; `request_failed` indicates a network or timeout issue.
 
 ### Sender-domain authentication and Gmail limits
 
