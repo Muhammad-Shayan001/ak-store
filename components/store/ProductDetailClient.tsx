@@ -152,6 +152,11 @@ export function ProductDetailClient({
       return;
     }
 
+    if (!product.id?.trim()) {
+      showToast("Could not identify this product", "error");
+      return;
+    }
+
     const res = await fetch("/api/wishlist", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

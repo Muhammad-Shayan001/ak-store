@@ -78,6 +78,11 @@ export function ProductCard({
             type="button"
             onClick={(e) => {
               e.preventDefault();
+              e.stopPropagation();
+              if (!product.id) {
+                showToast("This product cannot be saved right now", "error");
+                return;
+              }
               onToggleWishlist(product.id);
             }}
             aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}

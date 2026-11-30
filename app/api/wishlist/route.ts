@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const parsed = z.object({
-      product_id: z.string().uuid(),
+      product_id: z.string().trim().min(1).max(200),
       action: z.enum(["add", "remove", "toggle"]).optional().default("toggle"),
     }).strict().safeParse(body);
     if (!parsed.success) {
@@ -45,28 +45,37 @@ export async function POST(request: Request) {
     }
 
     const supabase = await createServerSupabaseClient();
-    const { data: product, error: productError } = await supabase
+    const productId = parsed.data.product_id;
+    const isUuid = z.string().uuid().safeParse(productId).success;
+    let productQuery = supabase
       .from("products")
       .select("id")
-      .eq("id", parsed.data.product_id)
       .eq("is_active", true)
       .eq("is_archived", false)
-      .maybeSingle();
+      .limit(1);
+
+    productQuery = isUuid
+      ? productQuery.eq("id", productId)
+      : productQuery.eq("slug", productId);
+
+    const { data: productRows, error: productError } = await productQuery;
 
     if (productError) {
       console.error("[Wishlist POST] Product lookup failed:", productError.message);
       return NextResponse.json({ error: "Failed to update wishlist" }, { status: 500 });
     }
 
+    const product = productRows?.[0];
     if (!product) {
       return NextResponse.json({ error: "Product is unavailable" }, { status: 404 });
     }
 
+    const resolvedProductId = product.id;
     const { data: existing, error: lookupError } = await supabase
       .from("wishlists")
       .select("id")
       .eq("user_id", session.userId)
-      .eq("product_id", parsed.data.product_id)
+      .eq("product_id", resolvedProductId)
       .maybeSingle();
 
     if (lookupError) {
@@ -83,7 +92,7 @@ export async function POST(request: Request) {
         .from("wishlists")
         .delete()
         .eq("user_id", session.userId)
-        .eq("product_id", parsed.data.product_id);
+        .eq("product_id", resolvedProductId);
 
       if (deleteError) {
         console.error("[Wishlist POST] Delete failed:", deleteError.message);
@@ -98,7 +107,7 @@ export async function POST(request: Request) {
         .from("wishlists")
         .upsert({
         user_id: session.userId,
-        product_id: parsed.data.product_id,
+        product_id: resolvedProductId,
         }, { onConflict: "user_id,product_id", ignoreDuplicates: true });
 
       if (insertError) {
