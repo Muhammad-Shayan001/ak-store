@@ -19,20 +19,16 @@ export function escapeHtml(str: string): string {
 }
 
 /**
- * Verifies that mutating API requests originate from our own site origin
- * when an Origin or Referer header is present (defense-in-depth alongside SameSite cookies).
+ * Rejects requests without a browser source origin and enforces same-origin writes.
  */
 export function verifyCsrfOrigin(request: Request): boolean {
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
-  if (!origin) return true; // Same-origin server calls or non-browser clients without Origin
+  const origin = request.headers.get("origin") ?? request.headers.get("referer");
+  if (!origin) return false;
 
   try {
-    const originHost = new URL(origin).host;
-    if (host && originHost === host) return true;
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
-    if (siteUrl && new URL(siteUrl).host === originHost) return true;
-    return false;
+    const originUrl = new URL(origin);
+    const requestOrigin = new URL(request.url).origin;
+    return originUrl.origin === requestOrigin;
   } catch {
     return false;
   }

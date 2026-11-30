@@ -36,7 +36,7 @@ export async function GET(request: Request) {
 const reviewActionSchema = z.object({
   reviewId: z.string().uuid(),
   action: z.enum(["approve", "reject", "delete"]),
-});
+}).strict();
 
 export async function PATCH(request: Request) {
   if (!verifyCsrfOrigin(request)) {

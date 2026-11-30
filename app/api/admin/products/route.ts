@@ -4,7 +4,6 @@ import { requireAdmin } from "@/lib/security/auth-guards";
 import { productSchema } from "@/lib/validations/schemas";
 import { logAdminAction } from "@/services/admin-logger";
 import { sanitizeText, verifyCsrfOrigin } from "@/lib/security/sanitize";
-import { z } from "zod";
 
 // GET /api/admin/products — paginated list with filters
 export async function GET(request: Request) {

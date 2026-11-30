@@ -1,4 +1,5 @@
 import React from "react";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { Product } from "@/types/database";
@@ -6,6 +7,9 @@ import { ProductCard } from "@/components/store/ProductCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default async function WishlistPage() {
   const supabase = await createServerSupabaseClient();

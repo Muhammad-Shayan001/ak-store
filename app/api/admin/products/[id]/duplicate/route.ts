@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/security/auth-guards";
-import { sanitizeText, verifyCsrfOrigin } from "@/lib/security/sanitize";
+import { verifyCsrfOrigin } from "@/lib/security/sanitize";
 import { logAdminAction } from "@/services/admin-logger";
 import { z } from "zod";
 
@@ -50,7 +50,10 @@ export async function POST(
 
   const sku = `${source.sku}-COPY${attempt > 0 ? attempt : ""}`;
 
-  const { images, variants, id: _id, created_at, updated_at, ...rest } = source;
+  const { images, variants, id: ignoredId, created_at: ignoredCreatedAt, updated_at: ignoredUpdatedAt, ...rest } = source;
+  void ignoredId;
+  void ignoredCreatedAt;
+  void ignoredUpdatedAt;
 
   const { data: newProduct, error: createErr } = await adminDb
     .from("products")

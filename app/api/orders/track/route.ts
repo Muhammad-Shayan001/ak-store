@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
-import { getClientIp } from "@/lib/security/rate-limit.cjs";
+import { getClientIp } from "@/lib/security/rate-limit.mjs";
 import { enforceRateLimit } from "@/lib/security/rate-limit-response";
 import { verifyCsrfOrigin } from "@/lib/security/sanitize";
 

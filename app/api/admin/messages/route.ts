@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/security/auth-guards";
 import { verifyCsrfOrigin } from "@/lib/security/sanitize";
-import { logAdminAction } from "@/services/admin-logger";
 import { z } from "zod";
 
 export async function GET(request: Request) {
@@ -39,8 +38,15 @@ export async function PATCH(request: Request) {
 
   try {
     const body = await request.json();
-    const id = z.string().uuid().parse(body.id);
-    const is_read = z.boolean().parse(body.is_read);
+    const parsed = z.object({
+      message_id: z.string().uuid(),
+      is_read: z.boolean(),
+    }).strict().safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Invalid message update" }, { status: 400 });
+    }
+    const id = parsed.data.message_id;
+    const is_read = parsed.data.is_read;
 
     const adminDb = createAdminSupabaseClient();
     await adminDb.from("contact_messages").update({ is_read }).eq("id", id);

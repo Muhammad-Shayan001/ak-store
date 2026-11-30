@@ -73,7 +73,7 @@ export default function AdminOrdersPage() {
   }, [fetchOrders]);
 
   const exportCSV = () => {
-    window.location.href = "/api/admin/reports/export?type=orders";
+    window.open("/api/admin/reports/export?type=orders", "_blank", "noopener,noreferrer");
   };
 
   const totalPages = Math.ceil(total / limit);

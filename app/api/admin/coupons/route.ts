@@ -4,7 +4,6 @@ import { requireAdmin } from "@/lib/security/auth-guards";
 import { couponSchema } from "@/lib/validations/schemas";
 import { sanitizeText, verifyCsrfOrigin } from "@/lib/security/sanitize";
 import { logAdminAction } from "@/services/admin-logger";
-import { z } from "zod";
 
 export async function GET() {
   const { error: authErr, session } = await requireAdmin();

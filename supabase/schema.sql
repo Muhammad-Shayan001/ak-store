@@ -371,7 +371,7 @@ CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = pg_catalog, public
 AS $$
 BEGIN
   INSERT INTO public.profiles (id, email, full_name, phone, role)
@@ -401,7 +401,7 @@ RETURNS BOOLEAN
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
-SET search_path = public
+SET search_path = pg_catalog, public
 AS $$
   SELECT EXISTS (
     SELECT 1
@@ -416,7 +416,7 @@ CREATE OR REPLACE FUNCTION public.prevent_self_privilege_changes()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = pg_catalog, public
 AS $$
 BEGIN
   IF auth.uid() = OLD.id AND (
@@ -440,7 +440,7 @@ CREATE OR REPLACE FUNCTION public.enforce_verified_review_insert()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = pg_catalog, public
 AS $$
 BEGIN
   IF auth.uid() IS NULL OR NEW.user_id IS DISTINCT FROM auth.uid() THEN
@@ -488,7 +488,7 @@ CREATE OR REPLACE FUNCTION public.place_order_atomic(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = pg_catalog, public
 AS $$
 DECLARE
   v_order_id UUID;
@@ -871,7 +871,6 @@ CREATE POLICY "Admins can manage coupons" ON public.coupons FOR ALL USING (publi
 -- ORDERS
 CREATE POLICY "Users can view own orders" ON public.orders FOR SELECT USING (auth.uid() = user_id OR public.is_admin());
 CREATE POLICY "Admins can update orders" ON public.orders FOR UPDATE USING (public.is_admin());
-CREATE POLICY "Users can cancel own pending orders" ON public.orders FOR UPDATE USING (auth.uid() = user_id AND status = 'pending') WITH CHECK (auth.uid() = user_id AND status = 'cancelled');
 
 -- ORDER ITEMS
 CREATE POLICY "Users can view own order items" ON public.order_items FOR SELECT USING (
@@ -884,7 +883,6 @@ CREATE POLICY "Authenticated users can create reviews" ON public.reviews FOR INS
 CREATE POLICY "Admins can manage reviews" ON public.reviews FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());
 
 -- CONTACT MESSAGES
-CREATE POLICY "Anyone can submit contact message" ON public.contact_messages FOR INSERT WITH CHECK (TRUE);
 CREATE POLICY "Admins can view and update contact messages" ON public.contact_messages FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());
 
 -- BANNERS
@@ -902,7 +900,6 @@ CREATE POLICY "Admins can view email logs" ON public.email_logs FOR ALL USING (p
 CREATE POLICY "Admins can view activity logs" ON public.admin_activity_logs FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());
 
 -- NEWSLETTER
-CREATE POLICY "Anyone can subscribe to newsletter" ON public.newsletter_subscribers FOR INSERT WITH CHECK (TRUE);
 CREATE POLICY "Admins can view subscribers" ON public.newsletter_subscribers FOR SELECT USING (public.is_admin());
 
 -- ==============================================================================

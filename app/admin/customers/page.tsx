@@ -61,7 +61,7 @@ export default function AdminCustomersPage() {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          customer_id: customer.id,
+          userId: customer.id,
           is_blocked: !customer.is_blocked,
         }),
       });

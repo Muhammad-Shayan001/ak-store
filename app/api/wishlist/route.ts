@@ -28,7 +28,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const parsed = z.object({ product_id: z.string().uuid() }).safeParse(body);
+    const parsed = z.object({ product_id: z.string().uuid() }).strict().safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: "Invalid product ID" }, { status: 400 });
     }

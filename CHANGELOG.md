@@ -6,3 +6,10 @@
 - **Security:** Customer cancellation now changes order status and restores stock atomically, and an idempotency ledger prevents duplicate stock restoration on retries. Cancelled orders can no longer be reopened from the admin panel because the application does not re-reserve stock when reopening.
 - **Security:** CSV exports now neutralize spreadsheet formula prefixes in text cells while preserving numeric values. Added a Node.js regression test for formula prefixes and CSV quoting.
 - **Security:** Rate limits now use an atomic shared Upstash Redis window in production; production rate-limited endpoints fail closed with HTTP 503 when the shared limiter is not configured or available. Local development retains an in-memory fallback.
+- **Security:** CSP script execution now uses a per-request nonce instead of `unsafe-inline`; style attributes remain permitted for Next.js image sizing and current UI presentation. Account, wishlist, and admin pages are marked `noindex`.
+- **Experience:** Added branded 404 and generic retryable error pages that do not display internal exception details.
+- **Security:** Same-origin verification now rejects mutating browser requests without an `Origin` or `Referer`, and cart synchronization is covered by this check.
+- **Security:** Request object schemas now reject unexpected fields. Corrected customer blocking/review moderation payload names and strictly validate cart deletion requests.
+- **Security:** Removed direct client insert/update policies for orders, contact messages, and newsletter subscriptions; these operations now go through the validated and rate-limited server APIs.
+- **Security:** All security-definer database functions now pin `search_path` with `pg_catalog` before `public`.
+- **Security:** Direct dependency versions are pinned to the current lockfile versions and Dependabot updates are enabled for npm and GitHub Actions.

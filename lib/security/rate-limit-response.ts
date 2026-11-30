@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { checkRateLimit } from "@/lib/security/rate-limit.cjs";
+import { checkRateLimit } from "@/lib/security/rate-limit.mjs";
 
 export async function enforceRateLimit(
   key: string,

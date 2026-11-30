@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { checkoutSchema } from "@/lib/validations/schemas";
-import { getClientIp } from "@/lib/security/rate-limit.cjs";
+import { getClientIp } from "@/lib/security/rate-limit.mjs";
 import { enforceRateLimit } from "@/lib/security/rate-limit-response";
 import { sanitizeText, verifyCsrfOrigin } from "@/lib/security/sanitize";
 import { getPaymentProvider } from "@/services/payment";

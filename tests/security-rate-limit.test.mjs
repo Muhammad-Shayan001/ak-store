@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
 import test from "node:test";
-
-const require = createRequire(import.meta.url);
-const { checkRateLimit } = require("../lib/security/rate-limit.cjs");
+import { checkRateLimit } from "../lib/security/rate-limit.mjs";
 
 test("uses the shared Redis limiter with a hashed key", async () => {
   const previousUrl = process.env.UPSTASH_REDIS_REST_URL;

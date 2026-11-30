@@ -33,7 +33,7 @@ export async function GET(_request: Request, { params }: Params) {
 
 const updateOrderSchema = z.object({
   status: z.enum(["pending", "confirmed", "shipped", "delivered", "cancelled"]),
-});
+}).strict();
 
 export async function PATCH(request: Request, { params }: Params) {
   if (!verifyCsrfOrigin(request)) {

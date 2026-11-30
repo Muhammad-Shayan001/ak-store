@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const { escapeCsvCell, serializeCsv } = require("../lib/security/csv.cjs");
 
 test("neutralizes spreadsheet formula prefixes, including leading whitespace", () => {
-  for (const payload of ["=1+1", "+SUM(A1:A2)", "-1+1", "@SUM(A1)", "\t=1+1"]) {
+  for (const payload of ["=1+1", "+SUM(A1:A2)", "-1+1", "@SUM(A1)", "\t=1+1", "\u000b=1+1"]) {
     assert.equal(escapeCsvCell(payload), `"\'${payload}"`);
   }
 });

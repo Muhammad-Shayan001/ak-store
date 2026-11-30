@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/security/auth-guards";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 // Upload image to Supabase Storage and return public URL
 export async function POST(request: Request) {

@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { getClientIp } from "@/lib/security/rate-limit.cjs";
+import { getClientIp } from "@/lib/security/rate-limit.mjs";
 import { enforceRateLimit } from "@/lib/security/rate-limit-response";
 import { z } from "zod";
 
 const validateSchema = z.object({
   code: z.string().trim().min(1),
   subtotal: z.number().min(0),
-});
+}).strict();
 
 export async function POST(request: Request) {
   const rateLimitResponse = await enforceRateLimit(

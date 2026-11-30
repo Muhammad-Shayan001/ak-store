@@ -69,7 +69,7 @@ export default function AdminReviewsPage() {
       const res = await fetch("/api/admin/reviews", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ review_id: id, action }),
+        body: JSON.stringify({ reviewId: id, action }),
       });
       if (!res.ok) {
         const err = await res.json();

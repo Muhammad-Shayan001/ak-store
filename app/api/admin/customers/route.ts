@@ -30,7 +30,7 @@ export async function GET(request: Request) {
 const toggleBlockSchema = z.object({
   userId: z.string().uuid(),
   is_blocked: z.boolean(),
-});
+}).strict();
 
 export async function PATCH(request: Request) {
   if (!verifyCsrfOrigin(request)) {

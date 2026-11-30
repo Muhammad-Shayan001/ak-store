@@ -7,9 +7,7 @@ import {
   Users,
   AlertTriangle,
   TrendingUp,
-  Eye,
 } from "lucide-react";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { formatPrice, formatDate } from "@/lib/utils";
 import type { Metadata } from "next";
@@ -18,7 +16,6 @@ export const metadata: Metadata = { title: "Admin Dashboard | AK Store" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard() {
-  const supabase = await createServerSupabaseClient();
   const adminDb = createAdminSupabaseClient();
 
   const [

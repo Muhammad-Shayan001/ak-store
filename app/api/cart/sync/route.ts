@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { requireAuth } from "@/lib/security/auth-guards";
+import { verifyCsrfOrigin } from "@/lib/security/sanitize";
 import { CartItemClient } from "@/types/database";
 import { z } from "zod";
 
@@ -11,12 +12,16 @@ const syncSchema = z.object({
         product_id: z.string().uuid(),
         variant_id: z.string().uuid().nullable().optional(),
         quantity: z.number().int().min(1).max(50),
-      })
+      }).strict()
     )
     .default([]),
-});
+}).strict();
 
 export async function POST(request: Request) {
+  if (!verifyCsrfOrigin(request)) {
+    return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+  }
+
   const { error: authErr, session } = await requireAuth();
   if (authErr || !session) return authErr;
 

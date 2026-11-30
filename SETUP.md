@@ -46,12 +46,12 @@ npm install
 4. Paste the **entire contents** into the editor
 5. Click **Run** (green button)
 
-This creates all 18 tables, RLS policies, indexes, triggers, functions, the storage bucket, and seed data.
+This creates all 20 tables, RLS policies, indexes, triggers, functions, the storage bucket, and seed data.
 
 > **Verify** the `product-images` storage bucket was created:  
 > Go to **Storage** in your Supabase dashboard — you should see `product-images` listed.
 
-For an existing project, also run the SQL files in `supabase/migrations/` in filename order after checking that the base schema is present. In particular, apply `20261128_security_hardening.sql` and `20261128_whatsapp_and_order_tracking.sql`; the latter adds the WhatsApp setting column required by Site Settings and the checkout button. The app cannot apply SQL migrations itself.
+For an existing project, also run every SQL file in `supabase/migrations/` in filename order after checking that the base schema is present. This includes the admin/review security hardening, WhatsApp setting, safe search paths for security-definer functions, idempotent order cancellation, and restricted client write grants. The app cannot apply SQL migrations itself.
 
 ---
 
@@ -94,6 +94,8 @@ SMTP_PORT=587
 SMTP_SECURE=false
 SMTP_STARTTLS=true
 ADMIN_NOTIFICATION_EMAIL=your-admin@email.com
+UPSTASH_REDIS_REST_URL=https://your-database.upstash.io
+UPSTASH_REDIS_REST_TOKEN=your-upstash-rest-token
 ```
 
 The SMTP host defaults to Gmail (`smtp.gmail.com`). Use port `587` with `SMTP_SECURE=false` and `SMTP_STARTTLS=true` for STARTTLS, or port `465` with `SMTP_SECURE=true` for implicit TLS. `SMTP_FROM_NAME` controls the displayed sender name, and the optional `SMTP_REPLY_TO` sets Reply-To. Keep these server-only variables out of all `NEXT_PUBLIC_*` settings. Gmail App Passwords may be entered with spaces; the server removes whitespace before authenticating. The admin-only `POST /api/admin/email-test` endpoint sends a test only to the authenticated admin; it does not accept a recipient from the request.

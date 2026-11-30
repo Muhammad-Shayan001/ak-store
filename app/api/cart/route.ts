@@ -8,7 +8,14 @@ const cartItemMutationSchema = z.object({
   product_id: z.string().uuid(),
   variant_id: z.string().uuid().nullable().optional(),
   quantity: z.number().int().min(1).max(50),
-});
+}).strict();
+const clearCartSchema = z.object({
+  clearAll: z.literal(true),
+}).strict();
+const removeCartItemSchema = z.object({
+  product_id: z.string().uuid(),
+  variant_id: z.string().uuid().nullable().optional(),
+}).strict();
 
 async function getOrCreateCartId(supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>, userId: string) {
   const { data: existing } = await supabase
@@ -120,25 +127,27 @@ export async function DELETE(request: Request) {
 
   try {
     const body = await request.json();
-    const supabase = await createServerSupabaseClient();
-    const cartId = await getOrCreateCartId(supabase, session.userId);
-
-    if (body?.clearAll) {
+    const clearRequest = clearCartSchema.safeParse(body);
+    if (clearRequest.success) {
+      const supabase = await createServerSupabaseClient();
+      const cartId = await getOrCreateCartId(supabase, session.userId);
       await supabase.from("cart_items").delete().eq("cart_id", cartId);
       return NextResponse.json({ ok: true });
     }
 
-    const productId = z.string().uuid().safeParse(body?.product_id);
-    if (!productId.success) {
-      return NextResponse.json({ error: "Invalid product ID" }, { status: 400 });
+    const parsed = removeCartItemSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Invalid cart item" }, { status: 400 });
     }
 
-    const variantId = body?.variant_id ? z.string().uuid().parse(body.variant_id) : null;
+    const supabase = await createServerSupabaseClient();
+    const cartId = await getOrCreateCartId(supabase, session.userId);
+    const variantId = parsed.data.variant_id ?? null;
     let query = supabase
       .from("cart_items")
       .delete()
       .eq("cart_id", cartId)
-      .eq("product_id", productId.data);
+      .eq("product_id", parsed.data.product_id);
 
     query = variantId ? query.eq("variant_id", variantId) : query.is("variant_id", null);
     await query;
