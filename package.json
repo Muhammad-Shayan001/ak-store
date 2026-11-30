@@ -7,7 +7,8 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/security-csv.test.mjs tests/security-rate-limit.test.mjs"
+    "test": "node --test tests/security-csv.test.mjs tests/security-rate-limit.test.mjs",
+    "reset-store": "node scripts/reset-live-store.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

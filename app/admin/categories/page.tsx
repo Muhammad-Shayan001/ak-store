@@ -172,9 +172,15 @@ export default function AdminCategoriesPage() {
         </div>
       ) : parents.length === 0 ? (
         <div className="bg-white rounded-xl border border-blush/30 p-12 text-center">
-          <p className="text-charcoal/50">
-            No categories yet. Add one to get started.
+          <p className="font-serif text-xl font-semibold text-charcoal">
+            Create your first category
           </p>
+          <p className="mt-2 text-sm text-charcoal/60">
+            Categories help customers find cosmetics, bangles, and collections.
+          </p>
+          <Button onClick={openCreate} className="mt-5 gap-2">
+            <Plus className="h-4 w-4" /> Add Category
+          </Button>
         </div>
       ) : (
         <div className="space-y-4">

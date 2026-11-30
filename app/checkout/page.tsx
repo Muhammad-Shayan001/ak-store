@@ -36,8 +36,8 @@ export default function CheckoutPage() {
   const [validatingCoupon, setValidatingCoupon] = useState(false);
   const [placingOrder, setPlacingOrder] = useState(false);
 
-  const [shippingFeeSetting, setShippingFeeSetting] = useState(200);
-  const [freeThreshold, setFreeThreshold] = useState(3000);
+  const [shippingFeeSetting, setShippingFeeSetting] = useState(0);
+  const [freeThreshold, setFreeThreshold] = useState(0);
   const [whatsappPhone, setWhatsappPhone] = useState("");
 
   useEffect(() => {
@@ -384,7 +384,7 @@ export default function CheckoutPage() {
                 type="text"
                 value={couponCode}
                 onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                placeholder="WELCOME10"
+                placeholder="Enter coupon code"
                 className="flex-1 rounded-lg border border-border-soft px-3 py-2 text-sm uppercase focus:border-gold focus:outline-none"
               />
               <Button

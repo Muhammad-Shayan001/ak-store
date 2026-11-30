@@ -171,8 +171,11 @@ export default function AdminOrdersPage() {
                 ))
               ) : orders.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-12 text-center text-charcoal/50">
-                    No orders found.
+                  <td colSpan={8} className="px-4 py-14 text-center">
+                    <p className="font-serif text-xl font-semibold text-charcoal">No orders yet</p>
+                    <p className="mt-1 text-sm text-charcoal/50">
+                      New customer orders will appear here automatically.
+                    </p>
                   </td>
                 </tr>
               ) : (

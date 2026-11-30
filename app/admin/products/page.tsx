@@ -189,7 +189,20 @@ export default function AdminProductsPage() {
                 </tr>
               ) : products.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-10 text-center text-sm text-muted">No products found</td>
+                  <td colSpan={8} className="py-14 text-center">
+                    <div className="mx-auto max-w-sm">
+                      <p className="font-serif text-xl font-semibold text-charcoal">Start your catalog</p>
+                      <p className="mt-1 text-sm text-muted">
+                        Add your first cosmetics or bangles product to publish it in the storefront.
+                      </p>
+                      <Link
+                        href="/admin/products/new"
+                        className="mt-4 inline-flex items-center gap-2 rounded-lg bg-charcoal px-4 py-2 text-sm font-medium text-white"
+                      >
+                        <Plus className="h-4 w-4" /> Add Product
+                      </Link>
+                    </div>
+                  </td>
                 </tr>
               ) : (
                 products.map((p) => {

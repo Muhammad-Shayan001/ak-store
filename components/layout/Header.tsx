@@ -97,8 +97,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-border-soft bg-cream/95 backdrop-blur-md no-print">
       <div className="bg-gradient-to-r from-[#382a32] via-[#654656] to-[#382a32] text-cream text-center py-2 px-4 text-[11px] tracking-[0.12em]">
-        A LITTLE TREAT FOR YOU: FREE SHIPPING ABOVE RS. 3,000 &bull;{" "}
-        <span className="font-semibold text-[#f0d7b1]">WELCOME10</span> FOR 10% OFF
+        DELIVERING BEAUTY &amp; BANGLES ACROSS PAKISTAN &bull; CASH ON DELIVERY
       </div>
 
       <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">

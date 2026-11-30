@@ -53,6 +53,20 @@ This creates all 20 tables, RLS policies, indexes, triggers, functions, the stor
 
 For an existing project, also run every SQL file in `supabase/migrations/` in filename order after checking that the base schema is present. This includes the admin/review security hardening, WhatsApp setting, safe search paths for security-definer functions, idempotent order cancellation, and restricted client write grants. The app cannot apply SQL migrations itself.
 
+### Resetting an existing store to first-run state
+
+The optional destructive migration `supabase/migrations/20261130_reset_storefront_data.sql` removes catalog, cart, wishlist, order, review, coupon, banner, message, newsletter, log, and product-image data. It preserves Supabase authentication users and `profiles` rows. Back up the database before running it.
+
+The same reset can be executed through the server-only script with an explicit confirmation:
+
+```powershell
+$env:CONFIRM_RESET="YES_RESET_STORE_DATA"
+npm run reset-store
+Remove-Item Env:CONFIRM_RESET
+```
+
+Do not run this command if real customer or order records should be retained.
+
 ---
 
 ## Step 4 — Configure Email (Gmail SMTP)

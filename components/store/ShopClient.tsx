@@ -309,10 +309,18 @@ export function ShopClient({
         <div className="lg:col-span-3">
           {products.length === 0 ? (
             <EmptyState
-              title="No products found"
-              description="Try adjusting your search or filter criteria to discover more pieces."
-              actionLabel="Clear Filters"
-              actionHref="/shop"
+              title={
+                totalCount === 0
+                  ? "Our new collection is on its way"
+                  : "No pieces match these filters"
+              }
+              description={
+                totalCount === 0
+                  ? "We are preparing new cosmetics and bangles for the store. Please check back soon."
+                  : "Try clearing one or more filters to discover more pieces."
+              }
+              actionLabel={totalCount === 0 ? "View Home" : "Clear Filters"}
+              actionHref={totalCount === 0 ? "/" : "/shop"}
             />
           ) : (
             <>

@@ -14,4 +14,6 @@
 - **Security:** All security-definer database functions now pin `search_path` with `pg_catalog` before `public`.
 - **Storefront:** Fixed wishlist adding, removing, persistence, and feedback across the shop, product detail, wishlist page, and header count. Wishlist API responses now report database errors and unavailable products instead of silently failing.
 - **Storefront:** Wishlist API now accepts a valid product UUID or product slug, preventing `Invalid product ID` for slug-shaped or stale hydrated card payloads. Product heart handlers now guard against missing IDs and stop event propagation safely.
+- **Data reset:** Removed source-seeded products, categories, variants, images, banners, coupons, and fake storefront copy. Added a live reset migration and confirmation-gated reset utility that preserves authentication accounts and profiles.
+- **New store:** Improved zero-state storefront, catalog, category, and order views so an empty launch looks intentional and guides the admin to add the first data.
 - **Security:** Direct dependency versions are pinned to the current lockfile versions and Dependabot updates are enabled for npm and GitHub Actions.

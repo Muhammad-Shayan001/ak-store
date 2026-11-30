@@ -940,66 +940,9 @@ ON storage.objects FOR DELETE
 USING (bucket_id = 'product-images' AND public.is_admin());
 
 -- ==============================================================================
--- 10. SEED DATA (Initial Store Settings, Categories, Banners, Coupons, Products)
+-- 10. FIRST-RUN DEFAULTS (No demo catalog, reviews, orders, banners, or coupons)
 -- ==============================================================================
 
 INSERT INTO public.site_settings (id, store_name, tagline, contact_email, contact_phone, address, currency_symbol, shipping_fee, free_shipping_threshold)
-VALUES (1, 'AK Store', 'Elegance in Every Shade & Shimmer', 'hello@akstore.com', '+92 300 1234567', 'Gulberg III, Lahore, Pakistan', 'Rs.', 200, 3000)
+VALUES (1, 'AK Store', 'Elegance in Every Shade & Shimmer', '', '', '', 'Rs.', 200, 3000)
 ON CONFLICT (id) DO NOTHING;
-
--- Root Categories
-INSERT INTO public.categories (id, name, slug, description, image_url, parent_id, sort_order, is_active) VALUES
-  ('11111111-1111-1111-1111-111111111101', 'Cosmetics', 'cosmetics', 'Velvety lipsticks, radiant highlighters, and everyday beauty essentials.', 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=800&q=80', NULL, 1, TRUE),
-  ('11111111-1111-1111-1111-111111111102', 'Bangles', 'bangles', 'Handcrafted gold-plated, kundan, and minimalist everyday bangles.', 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=800&q=80', NULL, 2, TRUE)
-ON CONFLICT (slug) DO NOTHING;
-
--- Subcategories
-INSERT INTO public.categories (id, name, slug, description, image_url, parent_id, sort_order, is_active) VALUES
-  ('22222222-2222-2222-2222-222222222201', 'Lipsticks & Tints', 'lipsticks-tints', 'Long-wear matte and satin lip colors.', 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=800&q=80', '11111111-1111-1111-1111-111111111101', 1, TRUE),
-  ('22222222-2222-2222-2222-222222222202', 'Face & Glow', 'face-glow', 'Blushes, highlighters, and luminous foundations.', 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=800&q=80', '11111111-1111-1111-1111-111111111101', 2, TRUE),
-  ('22222222-2222-2222-2222-222222222203', 'Bridal & Kundan Bangles', 'bridal-kundan-bangles', 'Intricate festive and bridal bangle sets.', 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=800&q=80', '11111111-1111-1111-1111-111111111102', 1, TRUE),
-  ('22222222-2222-2222-2222-222222222204', 'Minimalist Everyday', 'minimalist-everyday', 'Sleek gold-tone cuffs and stackable bracelets.', 'https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=800&q=80', '11111111-1111-1111-1111-111111111102', 2, TRUE)
-ON CONFLICT (slug) DO NOTHING;
-
--- Sample Products
-INSERT INTO public.products (id, name, slug, description, category_id, subcategory_id, price, sale_price, sku, stock_quantity, low_stock_threshold, is_featured, is_active, sales_count) VALUES
-  ('33333333-3333-3333-3333-333333333301', 'Velvet Rose Matte Lipstick', 'velvet-rose-matte-lipstick', 'Richly pigmented, non-drying matte lipstick enriched with shea butter and vitamin E for all-day comfort.', '11111111-1111-1111-1111-111111111101', '22222222-2222-2222-2222-222222222201', 1450, 1199, 'COS-LIP-001', 45, 5, TRUE, TRUE, 38),
-  ('33333333-3333-3333-3333-333333333302', 'Champagne Pearl Liquid Highlighter', 'champagne-pearl-liquid-highlighter', 'Silky, buildable liquid illuminator that melts effortlessly into skin for a soft-focus golden glow.', '11111111-1111-1111-1111-111111111101', '22222222-2222-2222-2222-222222222202', 1850, NULL, 'COS-GLW-002', 30, 5, TRUE, TRUE, 24),
-  ('33333333-3333-3333-3333-333333333303', 'Blush Petal Cream Cheek Tint', 'blush-petal-cream-cheek-tint', 'Weightless cream-to-powder blush that delivers a natural, dewy flush suitable for all skin tones.', '11111111-1111-1111-1111-111111111101', '22222222-2222-2222-2222-222222222202', 1200, 999, 'COS-BLS-003', 28, 5, FALSE, TRUE, 19),
-  ('33333333-3333-3333-3333-333333333304', 'Royal Kundan Gold-Plated Bangle Set', 'royal-kundan-gold-plated-bangle-set', 'Handcrafted 6-piece kundan and faux-pearl bangle set finished in 22k antique gold plating.', '11111111-1111-1111-1111-111111111102', '22222222-2222-2222-2222-222222222203', 3200, 2750, 'BNG-KND-001', 18, 4, TRUE, TRUE, 42),
-  ('33333333-3333-3333-3333-333333333305', 'Aurelia Minimalist Twist Cuff', 'aurelia-minimalist-twist-cuff', 'Tarnish-resistant 18k gold-plated stainless steel twisted bangle designed for effortless daily stacking.', '11111111-1111-1111-1111-111111111102', '22222222-2222-2222-2222-222222222204', 1650, NULL, 'BNG-MIN-002', 35, 5, TRUE, TRUE, 31),
-  ('33333333-3333-3333-3333-333333333306', 'Zari Crystal Stackable Bangles (Set of 4)', 'zari-crystal-stackable-bangles', 'Delicate crystal-studded slim bangles in rose gold and champagne tones for festive evenings.', '11111111-1111-1111-1111-111111111102', '22222222-2222-2222-2222-222222222204', 2100, 1799, 'BNG-STK-003', 22, 5, FALSE, TRUE, 15)
-ON CONFLICT (slug) DO NOTHING;
-
--- Product Images
-INSERT INTO public.product_images (product_id, url, alt_text, sort_order) VALUES
-  ('33333333-3333-3333-3333-333333333301', 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=900&q=80', 'Velvet Rose Matte Lipstick', 0),
-  ('33333333-3333-3333-3333-333333333302', 'https://images.unsplash.com/photo-1512496015851-a90fb38ba796?w=900&q=80', 'Champagne Pearl Liquid Highlighter', 0),
-  ('33333333-3333-3333-3333-333333333303', 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=900&q=80', 'Blush Petal Cream Cheek Tint', 0),
-  ('33333333-3333-3333-3333-333333333304', 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=900&q=80', 'Royal Kundan Gold-Plated Bangle Set', 0),
-  ('33333333-3333-3333-3333-333333333305', 'https://images.unsplash.com/photo-1573408301185-9146fe634ad0?w=900&q=80', 'Aurelia Minimalist Twist Cuff', 0),
-  ('33333333-3333-3333-3333-333333333306', 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=900&q=80', 'Zari Crystal Stackable Bangles', 0)
-ON CONFLICT DO NOTHING;
-
--- Product Variants
-INSERT INTO public.product_variants (product_id, name, value, variant_type, price_adjustment, stock_quantity, sku_suffix) VALUES
-  ('33333333-3333-3333-3333-333333333301', 'Shade', 'Rosewood', 'shade', 0, 20, 'RSW'),
-  ('33333333-3333-3333-3333-333333333301', 'Shade', 'Crimson Velvet', 'shade', 0, 15, 'CRM'),
-  ('33333333-3333-3333-3333-333333333301', 'Shade', 'Nude Mocha', 'shade', 0, 10, 'NMH'),
-  ('33333333-3333-3333-3333-333333333304', 'Size', '2.4 (Small)', 'size', 0, 6, '24'),
-  ('33333333-3333-3333-3333-333333333304', 'Size', '2.6 (Medium)', 'size', 0, 8, '26'),
-  ('33333333-3333-3333-3333-333333333304', 'Size', '2.8 (Large)', 'size', 0, 4, '28'),
-  ('33333333-3333-3333-3333-333333333305', 'Color', 'Yellow Gold', 'color', 0, 20, 'YGD'),
-  ('33333333-3333-3333-3333-333333333305', 'Color', 'Rose Gold', 'color', 100, 15, 'RGD')
-ON CONFLICT DO NOTHING;
-
--- Banners
-INSERT INTO public.banners (title, subtitle, image_url, link_url, cta_text, placement, sort_order, is_active) VALUES
-  ('Timeless Glow & Handcrafted Grace', 'Discover velvety cosmetics and artisan gold-plated bangles curated for every occasion.', 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=1600&q=80', '/shop', 'Explore Collection', 'hero', 1, TRUE),
-  ('Festive Offer: 10% Off First Order', 'Use code WELCOME10 at checkout on orders above Rs. 1,500.', 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=1200&q=80', '/shop?category=bangles', 'Shop Bangles', 'offer', 1, TRUE)
-ON CONFLICT DO NOTHING;
-
--- Sample Welcome Coupon
-INSERT INTO public.coupons (code, description, discount_type, discount_value, min_order_amount, max_uses, is_active) VALUES
-  ('WELCOME10', '10% off your first order above Rs. 1,500', 'percentage', 10, 1500, 500, TRUE)
-ON CONFLICT (code) DO NOTHING;

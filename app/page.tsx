@@ -127,7 +127,7 @@ export default async function HomePage() {
               </Link>
             </div>
             <p className="text-xs font-medium tracking-wide text-muted">
-              Free shipping over Rs. 3,000 <span className="mx-2 text-gold">&bull;</span> Cash on delivery
+              Delivery charges shown at checkout <span className="mx-2 text-gold">&bull;</span> Cash on delivery
             </p>
           </div>
 
@@ -173,7 +173,7 @@ export default async function HomePage() {
             </div>
             <div>
               <h2 className="text-sm font-semibold text-charcoal">Free Delivery</h2>
-              <p className="text-xs text-muted">On all orders above Rs. 3,000</p>
+              <p className="text-xs text-muted">Shown by city at checkout</p>
             </div>
           </div>
           <div className="flex items-center gap-4">
@@ -272,43 +272,47 @@ export default async function HomePage() {
       )}
 
       {/* Offers Section */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-2xl bg-charcoal text-white">
-          <div className="grid grid-cols-1 items-center lg:grid-cols-2">
-            <div className="p-8 sm:p-12 space-y-4">
-              <span className="inline-block rounded-full bg-gold/20 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-gold">
-                Limited Time Offer
-              </span>
-              <h2 className="font-serif text-3xl font-bold sm:text-4xl">
-                {offerBanner?.title || "Festive Offer: 10% Off Your First Order"}
-              </h2>
-              <p className="text-sm text-white/80 leading-relaxed">
-                {offerBanner?.subtitle ||
-                  "Apply coupon code WELCOME10 at checkout on orders above Rs. 1,500."}
-              </p>
-              <Link
-                href={offerBanner?.link_url || "/shop"}
-                className="mt-2 inline-flex items-center gap-2 rounded-lg bg-gold px-6 py-3 text-sm font-semibold text-charcoal hover:bg-gold/90"
-              >
-                {offerBanner?.cta_text || "Claim Offer"}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-            <div className="relative h-64 lg:h-full min-h-[260px]">
-              <Image
-                src={
-                  offerBanner?.image_url ||
-                  "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=1000&q=80"
-                }
-                alt="Special Offer"
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover opacity-90"
-              />
+      {offerBanner && (
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-2xl bg-charcoal text-white">
+            <div className="grid grid-cols-1 items-center lg:grid-cols-2">
+              <div className="p-8 sm:p-12 space-y-4">
+                <span className="inline-block rounded-full bg-gold/20 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-gold">
+                  Limited Time Offer
+                </span>
+                <h2 className="font-serif text-3xl font-bold sm:text-4xl">
+                  {offerBanner.title}
+                </h2>
+                {offerBanner.subtitle && (
+                  <p className="text-sm text-white/80 leading-relaxed">
+                    {offerBanner.subtitle}
+                  </p>
+                )}
+                {offerBanner.link_url && (
+                  <Link
+                    href={offerBanner.link_url}
+                    className="mt-2 inline-flex items-center gap-2 rounded-lg bg-gold px-6 py-3 text-sm font-semibold text-charcoal hover:bg-gold/90"
+                  >
+                    {offerBanner.cta_text || "View Offer"}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                )}
+              </div>
+              {offerBanner.image_url && (
+                <div className="relative h-64 lg:h-full min-h-[260px]">
+                  <Image
+                    src={offerBanner.image_url}
+                    alt={offerBanner.title}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover opacity-90"
+                  />
+                </div>
+              )}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Best Sellers */}
       {bestSellerList.length > 0 && (
@@ -342,7 +346,7 @@ export default async function HomePage() {
               Verified Reviews
             </p>
             <h2 className="font-serif text-3xl font-bold text-charcoal mt-1">
-              Loved by Our Customers
+              Customer Reviews
             </h2>
           </div>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">

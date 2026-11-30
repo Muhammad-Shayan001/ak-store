@@ -53,7 +53,7 @@ Use this checklist before going live. Each section can be tested independently.
 
 - [ ] **Guest checkout** — place order without an account
 - [ ] **Logged-in checkout** — saved addresses auto-populate
-- [ ] **Coupon code** — enter `WELCOME10`, confirm 10% discount applied
+- [ ] **Coupon code** — create a coupon in admin, enter it at checkout, confirm the server-calculated discount applies
 - [ ] **Invalid coupon** — enter bad code, confirm error message appears
 - [ ] **Free shipping** — order total above Rs. 3,000 shows free shipping
 - [ ] **Standard shipping** — order below Rs. 3,000 shows Rs. 200 shipping fee
@@ -203,7 +203,7 @@ For a fast end-to-end check after deployment:
 1. Open the site → Homepage loads ✓
 2. Click a product → detail page loads with images ✓
 3. Add to cart → cart count badge increments ✓
-4. Go to checkout → fill form, apply `WELCOME10`, place order ✓
+4. Go to checkout → fill form, apply an active coupon if configured, place order ✓
 5. Check inbox → order confirmation email received ✓
 6. Log in to `/admin` → dashboard shows the new order ✓
 7. Change order status to "Confirmed" → customer receives status email ✓
