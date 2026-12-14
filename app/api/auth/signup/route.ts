@@ -7,9 +7,30 @@ import { verifyCsrfOrigin, sanitizeText } from "@/lib/security/sanitize";
 import { getSiteUrl } from "@/lib/site-url";
 import { sendVerificationEmail, sendWelcomeEmail } from "@/services/email";
 
+const MAX_SIGNUP_REQUEST_BYTES = 8 * 1024;
+
 export async function POST(request: Request) {
   if (!verifyCsrfOrigin(request)) {
     return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
+  }
+
+  const contentType = request.headers
+    .get("content-type")
+    ?.split(";")[0]
+    .trim()
+    .toLowerCase();
+  if (contentType !== "application/json") {
+    return NextResponse.json({ error: "Content-Type must be application/json" }, { status: 415 });
+  }
+
+  const contentLength = request.headers.get("content-length");
+  if (contentLength !== null) {
+    if (!/^\d+$/.test(contentLength)) {
+      return NextResponse.json({ error: "Invalid Content-Length" }, { status: 400 });
+    }
+    if (Number(contentLength) > MAX_SIGNUP_REQUEST_BYTES) {
+      return NextResponse.json({ error: "Signup request is too large" }, { status: 413 });
+    }
   }
 
   const ip = getClientIp(request);
@@ -22,7 +43,38 @@ export async function POST(request: Request) {
   if (ipLimitResponse) return ipLimitResponse;
 
   try {
-    const body = await request.json();
+    const reader = request.body?.getReader();
+    if (!reader) {
+      return NextResponse.json({ error: "Request body is required" }, { status: 400 });
+    }
+
+    const chunks: Uint8Array[] = [];
+    let bodySize = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bodySize += value.byteLength;
+      if (bodySize > MAX_SIGNUP_REQUEST_BYTES) {
+        await reader.cancel();
+        return NextResponse.json({ error: "Signup request is too large" }, { status: 413 });
+      }
+      chunks.push(value);
+    }
+
+    const bodyBytes = new Uint8Array(bodySize);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bodyBytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+
+    let body: unknown;
+    try {
+      body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bodyBytes));
+    } catch {
+      return NextResponse.json({ error: "Request body must be valid JSON" }, { status: 400 });
+    }
+
     const parsed = signupSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
