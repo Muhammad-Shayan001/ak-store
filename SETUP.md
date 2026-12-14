@@ -96,7 +96,7 @@ Open `.env.local` and set at least the Supabase project URL and anon key for the
 NEXT_PUBLIC_SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
 SUPABASE_SERVICE_ROLE_KEY=eyJ...
-ADMIN_EMAIL=your-admin@email.com
+ADMIN_EMAIL=akstore01@store.pk
 
 # Email (Gmail SMTP)
 SMTP_USER=yourgmail@gmail.com
@@ -143,17 +143,17 @@ If a production rate-limited request returns 503, inspect the Vercel Function Lo
 2. Open `http://localhost:3000/signup`
 3. Sign up with the email you want to use as admin
 4. Check the Gmail SMTP inbox and click the verification link. Supabase creates the one-time link; the app sends it through the configured Gmail account.
-5. Set `ADMIN_EMAIL` in `.env.local` to the one address that may administer the store. Set the same server-only variable in your deployment environment. Create or verify that account in Supabase Auth, then run this SQL in Supabase SQL Editor, replacing the address with the same allowlisted email. This demotes any previous admin before promoting the selected account:
+5. Set `ADMIN_EMAIL` in `.env.local` and in your deployment environment to `akstore01@store.pk`. Create or verify that account in Supabase Auth, then run this SQL in Supabase SQL Editor. This demotes any previous admin before promoting the selected account:
 
 ```sql
 UPDATE public.profiles
 SET role = 'customer'
 WHERE role = 'admin'
-  AND lower(email) <> lower('your-admin@email.com');
+  AND lower(email) <> lower('akstore01@store.pk');
 
 UPDATE public.profiles
 SET role = 'admin'
-WHERE lower(email) = lower('your-admin@email.com');
+WHERE lower(email) = lower('akstore01@store.pk');
 ```
 
 6. Now navigate to `http://localhost:3000/admin` — you should have full admin access. The database prevents a second admin profile, and server-side checks require the allowlisted email. Never put an admin password in source code or environment files; set a new, unique password directly through Supabase Auth.
@@ -245,7 +245,7 @@ After deploying, go to Supabase → **Authentication → URL Configuration**:
 
 ### Promote a user to admin
 ```sql
-UPDATE public.profiles SET role = 'admin' WHERE email = 'user@example.com';
+UPDATE public.profiles SET role = 'admin' WHERE email = 'akstore01@store.pk';
 ```
 
 ### Check email logs
